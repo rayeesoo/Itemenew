@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Simple Image Editor</title>
+<style>
+body {
+    font-family: Arial, sans-serif;
+    background: #f2f2f2;
+    text-align: center;
+    padding: 20px;
+}
+canvas {
+    max-width: 100%;
+    margin-top: 15px;
+    border: 1px solid #ccc;
+}
+input, button {
+    margin: 8px;
+    padding: 8px;
+}
+</style>
+</head>
+
+<body>
+
+<h2>🖼 Simple Image Editing Website</h2>
+
+<input type="file" id="upload" accept="image/*"><br>
+<input type="text" id="text" placeholder="Watermark text"><br>
+<button onclick="editImage()">Edit Image</button>
+<button onclick="download()">Download</button>
+
+<br>
+<canvas id="canvas"></canvas>
+
+<script>
+const canvas = document.getElementById("canvas");
+const ctx = canvas.getContext("2d");
+let img = new Image();
+
+document.getElementById("upload").addEventListener("change", function(e){
+    const file = e.target.files[0];
+    const reader = new FileReader();
+    reader.onload = function(){
+        img.onload = function(){
+            canvas.width = img.width;
+            canvas.height = img.height;
+            ctx.drawImage(img, 0, 0);
+        }
+        img.src = reader.result;
+    }
+    reader.readAsDataURL(file);
+});
+
+function editImage(){
+    ctx.drawImage(img, 0, 0);
+    const text = document.getElementById("text").value || "Edited";
+    ctx.font = "40px Arial";
+    ctx.fillStyle = "white";
+    ctx.fillText(text, 20, canvas.height - 40);
+}
+
+function download(){
+    const link = document.createElement("a");
+    link.download = "edited-image.png";
+    link.href = canvas.toDataURL();
+    link.click();
+}
+</script>
+
+</body>
+</html>
